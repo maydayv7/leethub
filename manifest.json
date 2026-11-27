@@ -44,7 +44,10 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "leethub@maydayv7",
-      "strict_min_version": "128.0"
+      "strict_min_version": "128.0",
+      "data_collection_permissions": {
+        "required": ["authenticationInfo", "websiteContent", "websiteActivity"]
+      }
     }
   },
   "host_permissions": ["https://api.github.com/*"]

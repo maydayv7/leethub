@@ -5,7 +5,7 @@
   "private": true,
   "description": "Automatically integrate your Leetcode submissions to GitHub",
   "scripts": {
-    "build:firefox": "web-ext build --artifacts-dir build --filename leethub.zip --overwrite-dest --ignore-files 'scripts/**' 'package*.json' '*.nix' eslint.config.js README.md",
+    "build:firefox": "web-ext build --artifacts-dir build --filename leethub-{version}-unsigned.xpi --overwrite-dest --ignore-files scripts 'release/**' 'package*.json' '*.nix' eslint.config.js README.md",
     "format": "prettier --write '**/*.{js,jsx,ts,tsx,css,html}'",
     "format-test": "prettier --check '**/*.{js,jsx,ts,tsx,css,html}'",
     "lint": "eslint . --fix",

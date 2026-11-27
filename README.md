@@ -1,4 +1,6 @@
-# LeetHub
+<p align="center">
+  <img src="assets/leethub-128.png" alt="LeetHub icon" width="128" height="128">
+</p>
 
 This fork of [LeetHub-3.0](https://github.com/raphaelheinz/LeetHub-3.0) syncs accepted LeetCode submissions to a GitHub repository from Firefox or Chromium.
 
@@ -6,8 +8,8 @@ This fork of [LeetHub-3.0](https://github.com/raphaelheinz/LeetHub-3.0) syncs ac
 
 Clone the fork or download and extract its source ZIP.
 
-- **Firefox 128 or later** — Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. Firefox removes temporary add-ons at restart. A persistent installation in standard Firefox requires a [Mozilla-signed build](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/).
-- **Chrome or Chromium 121 or later** — Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the directory containing `manifest.json`.
+- **Firefox 128 or later** - Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. See [Firefox XPI](#firefox-xpi) for a persistent installation.
+- **Chrome or Chromium 121 or later** - Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the directory containing `manifest.json`.
 
 ## Connect GitHub
 
@@ -47,3 +49,14 @@ Enter `nix-shell` for Node.js and Mozilla’s `web-ext` tools.
 npm run lint-test
 web-ext run --target=firefox-desktop
 ```
+
+### Firefox XPI
+
+```sh
+npm ci
+npm run build:firefox
+```
+
+The build writes `build/leethub-<version>-unsigned.xpi`. For a temporary install, select this file under **Load Temporary Add-on** in Firefox.
+
+Upload the XPI to the [Mozilla Add-ons Developer Hub](https://addons.mozilla.org/developers/addon/submit/) and choose **On your own** for self-distribution. Download the signed XPI, then open `about:addons` and choose **⚙ → Install Add-on From File…**.
