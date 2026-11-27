@@ -1,110 +1,49 @@
-<div align="center">
-    <img src="assets/logo.png" alt="LeetHub-3.0">
-</div>
+# LeetHub
 
-<p align="center">
-  <a href="https://github.com/raphaelheinz/LeetHub-3.0/blob/main/LICENSE">
-    <img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="license"/>
-  </a>
-  <a href="https://chromewebstore.google.com/u/1/detail/leethub-v3/kdkgpjpenaeoodajljkflmlnkoihkmda">
-    <img src="https://img.shields.io/chrome-web-store/v/kdkgpjpenaeoodajljkflmlnkoihkmda.svg" alt="chrome-webstore"/>
-  </a>
-  <a href="https://chromewebstore.google.com/u/1/detail/leethub-v3/kdkgpjpenaeoodajljkflmlnkoihkmda">
-    <img src="https://img.shields.io/chrome-web-store/d/kdkgpjpenaeoodajljkflmlnkoihkmda.svg" alt="users">
-  </a>
-  <a href="https://github.com/raphaelheinz/LeetHub-3.0/graphs/contributors" alt="Contributors">
-    <img src="https://img.shields.io/github/contributors/raphaelheinz/LeetHub-3.0" />
-  </a>
-</p>
+This fork of [LeetHub-3.0](https://github.com/raphaelheinz/LeetHub-3.0) syncs accepted LeetCode submissions to a GitHub repository from Firefox or Chromium.
 
-## What is LeetHub-3.0?
+## Install
 
-A chrome extension that automatically pushes your code to GitHub when you pass all tests on a <a href="https://leetcode.com/">Leetcode</a> or <a href="https://leetcode.cn/">Leetcode CN</a> problem. It's forked from <a href="https://github.com/arunbhardwaj/LeetHub-2.0">LeetHub-2.0</a> which is not compatible with Leetcode anymore since the latest updates.
+Clone the fork or download and extract its source ZIP.
 
+- **Firefox 128 or later** — Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on**, and select `manifest.json`. Firefox removes temporary add-ons at restart. A persistent installation in standard Firefox requires a [Mozilla-signed build](https://extensionworkshop.com/documentation/publish/signing-and-distribution-overview/).
+- **Chrome or Chromium 121 or later** — Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked**, and select the directory containing `manifest.json`.
 
-## Why LeetHub?
+## Connect GitHub
 
-There's no easy way of accessing your leetcode problems in one place! Moreover, pushing code manually to GitHub from Leetcode is very time consuming. So, why not just automate it entirely without spending a SINGLE additional second on it?
+1. Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new). Choose your account as the resource owner, select **Only select repositories**, select **learn**, and grant **Contents → Read and write**.
+2. Open the extension, choose **Connect to GitHub**, and paste the token into the setup page. LeetHub validates it with GitHub and stores it in this browser’s local extension storage.
+3. Choose **Link an Existing Repository**, select your repo, and click **Get Started**.
 
-## Screenshot
+The setup page also lets you disconnect the account, change repositories, and sync problem counts for existing solutions.
 
-<h1 align="center">
-    <img src="assets/extension/4.png" alt="leetcode view" width="800">
-</h1>
+## Sync
 
-## Supported Platforms
+Submit an accepted solution on LeetCode.
+In the dynamic layout, you can also open an accepted submission and click **Push** beside the bookmark button.
+Right-click **Push** to supply a filename suffix such as `-heap`.
 
-LeetHub-3.0 supports both:
-- **LeetCode.com** (English)
-- **LeetCode.cn** (Chinese/力扣)
+For Two Sum in C++, the default layout is:
 
-## Supported UI
-
-LeetHub-3.0 works with two different Leetcode UIs. There are known issues when using the plugin with the "non-dynamic layout". Please use one of the following:
-
-1. **old layout** or
-2. new **"dynamic layout"**
-
-
-## Manual synchronization
-
-Your submission may not be successfully uploaded to GitHub if you update the text in the editor too fast. It is necessary to wait for 4 seconds (until the spinner stops) after submitting the solution before entering new characters, switching languages, or switching editors. During this period, your solution is being pushed to GitHub, and the website should maintain its layout without alteration. While this process is less than ideal, we have not found a better solution so far. Sorry for this inconvenience! If you find a fix, your PRs are welcome!
-
-In the meantime, we have added a manual synchronization button next to notes icon. Please use the manual sync button only after you have successfully submitted your solution to Leetcode. Additionally, you can push previous submissions to GitHub by selecting the submission first and then click on the manual synchronization button.
-
-
-## Installation
-
-<div align="center">
-    <a href="https://chromewebstore.google.com/u/1/detail/leethub-v3/kdkgpjpenaeoodajljkflmlnkoihkmda" rel="Download leetcode plugin">
-        <img src="https://embedsignage.com/wp-content/uploads/2016/04/embed-signage-chromeos-web-store-button.png" alt="Download leetcode plugin" width="300" />
-    </a>
-</div>
-
-1. **Chrome Web Store**
-
-    Install this plugin using Chrome Web Store. Please find the link above. This is the preferred way of installation. Updates are installed automatically.
-
-
-2. **(Optional) Manual installation**
-
-    You can also install the plugin manually. Please follow the steps below.
-
-    * Create your own OAuth app in GitHub (https://github.com/settings/applications/new) and store CLIENT_ID and CLIENT_SECRET confidentially
-        * Application name: [CUSTOM]
-        * Homepage URL: https://github.com/raphaelheinz/LeetHub-3.0
-        * Authorization callback URL: https://github.com/
-    * Download the project ZIP (<a href="https://github.com/raphaelheinz/LeetHub-3.0/releases">Releases</a>) or clone this repository
-    * Run ```npm run setup``` to install the developer dependencies
-    * Update CLIENT_ID and CLIENT_SECRET in ```src/js/authorize.js``` and ```src/js/oauth2.js``` with your ids
-    * Go to <a href="chrome://extensions">chrome://extensions</a>
-    * Enable <a href="https://www.mstoic.com/enable-developer-mode-in-chrome/">Developer mode</a> by toggling the switch on top right corner
-    * Click **"Load unpacked"**
-    * Select the entire LeetHub folder
-
-
-## Setup
-
-1. After installing the LeetHub, launch the plugin
-2. Click on **"Authorize with GitHub"** to set up your account with LeetHub
-3. Setup an existing/new repository with LeetHub (private by default) by clicking **"Get Started"**
-4. Begin Leetcoding! To view your progress, simply click on the extension!
-
-
-## Supported npm commands
-
-```bash
-npm run               # Show available commands
-npm run setup         # Install dependencies
-npm run format        # Auto-format JavaScript, HTML/CSS
-npm run format-test   # Test if code is formatted properly
-npm run lint          # Lint JavaScript
-npm run lint-test     # Test if code is linted properly
+```text
+LeetCode/Easy/0001-two-sum/
+├── README.md
+└── 0001-two-sum-01-07-2026-22-40-22.cpp
 ```
 
-## Contribution
+The extension creates a missing problem README with the subject `chore(LC): Create Problem README`.
+Solution commits use `feat(LC): 0001-two-sum` and include difficulty, file extension, runtime, and memory in the body.
+In the dynamic layout, filenames use the submission time in the browser’s local time zone.
+Re-syncing the same submission with the same settings skips identical files.
 
-Please help to further improve this awesome plugin! We would appreciate your support. Your pull requests are welcome!
+The popup lets you customize the solution commit template, difficulty and language folders, timestamped filenames, and solution posts.
+The optional topic index lives in `LeetCode/README.md`.
 
-Don't forget to star this repository for further development of new features. If you want a particular feature, simply [request](https://github.com/raphaelheinz/LeetHub-3.0/labels/feature) for it!
+## Development
 
+Enter `nix-shell` for Node.js and Mozilla’s `web-ext` tools.
+
+```sh
+npm run lint-test
+web-ext run --target=firefox-desktop
+```

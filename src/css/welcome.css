@@ -1,62 +1,70 @@
-body {
-  background-color: #000000 !important;
-  padding: 10px;
-  text-align: center;
-  transition: background-color 0.75s ease;
-  font-family: 'Helvetica Neue', 'Lucida Grande', sans-serif;
+.frame {
+  width: min(100% - 40px, 620px);
+  margin-inline: auto;
 }
-
-#title {
-  font-family: 'Norwester', 'Helvetica Neue', 'Lucida Grande', sans-serif;
-  font-size: 5em;
-  font-weight: bold;
-  margin-bottom: 0px;
-  margin-top: 10px;
+.topbar {
+  border-bottom: 1px solid var(--line);
+  background: var(--field);
 }
-
-.caption {
-  font-family: 'Norwester', 'Helvetica Neue', 'Lucida Grande', sans-serif;
-  font-size: 1.5em;
-  font-weight: normal !important;
-  margin-top: 3px !important;
-  margin-bottom: 0px;
+.topbar .frame {
+  min-height: 75px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
-
-#error {
-  font-family: 'Norwester', 'Helvetica Neue', 'Lucida Grande', sans-serif;
-  font-weight: normal !important;
-  color: red !important;
-  margin-bottom: 0px;
+.topbar a {
+  color: var(--muted);
+  text-decoration: none;
 }
-
+.setup {
+  padding: clamp(34px, 8vh, 86px) 0 38px;
+}
+.setup h1 {
+  margin-bottom: 22px;
+  font-size: clamp(30px, 5vw, 40px);
+  font-weight: 650;
+}
+.panel {
+  padding: clamp(20px, 5vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.panel h2 {
+  margin-bottom: 10px;
+  font-size: 22px;
+}
+.panel p {
+  max-width: 56ch;
+}
+.panel label {
+  display: block;
+  margin: 20px 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.actions,
+#hook_button {
+  margin-top: 20px;
+}
+.actions {
+  gap: 10px 20px;
+}
 #success {
-  font-family: 'Norwester', 'Helvetica Neue', 'Lucida Grande', sans-serif;
-  font-size: 1.1em;
-  font-weight: normal !important;
-  color: green !important;
-  margin-bottom: 0px;
+  color: var(--amber);
+  font-size: 14px;
 }
-
-#unlink {
-  font-family: 'Norwester', 'Helvetica Neue', 'Lucida Grande', sans-serif;
-  font-size: 1.1em;
-  font-weight: normal !important;
-  color: green !important;
-  margin-bottom: 0px;
+.metrics {
+  margin-top: 24px;
 }
-
-p {
-  color: white !important;
+#error {
+  margin-top: 16px;
+  padding: 9px 12px;
+  border-left: 3px solid #f39797;
+  background: #352327;
+  color: #ffc3c3;
 }
-
-.onboarding {
-  font-family: sans-serif;
-  border-top: solid white 1px;
-  font-weight: 500;
-  font-size: medium;
-}
-
-a {
-  color: white !important;
-  cursor: pointer;
+footer {
+  margin-top: 16px;
+  padding: 0 2px;
 }

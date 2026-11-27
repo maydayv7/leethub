@@ -1,129 +1,83 @@
-// Store reference to solution posts for communication with content script
-window.leetHubSolutionPosts = [];
-
-// 1. Intercept fetch requests
-const originalFetch = window.fetch;
-
-window.fetch = async function (...args) {
-  const [resource, options] = args;
-  const url = typeof resource === 'string' ? resource : resource?.url;
-  const method = options?.method || 'GET';
-
-  console.log('[LeetHub Fetch Intercept]', url, method);
-
-  const response = await originalFetch.apply(this, args);
-  if (url?.includes('/problems/') && url?.includes('/submit/')) {
+// Only strings cross the page/content-script boundary so both browsers can read the events.
+(() => {
+  function inspectSolution(body) {
+    if (typeof body !== 'string') return;
     try {
-      const clonedResponse = response.clone();
-      const data = await clonedResponse.json();
-
-      if (data?.submission_id) {
-        console.log('LeetHub: Submission ID detected', data.submission_id);
+      const { operationName, variables } = JSON.parse(body);
+      if (operationName !== 'ugcArticlePublishSolution') return;
+      const { questionSlug, content, title } = variables?.data ?? {};
+      if (questionSlug && content) {
         window.dispatchEvent(
-          new CustomEvent('leetHubSubmissionId', {
-            detail: { submissionId: data.submission_id }
-          })
+          new CustomEvent('leetHubSolutionPost', {
+            detail: JSON.stringify({ questionSlug, content, title }),
+          }),
         );
       }
-    } catch (e) {
-      console.log('LeetHub: Error parsing submission response', e);
+    } catch {
+      // Other GraphQL requests can use a different body format
     }
   }
 
-  if (url?.includes('/graphql/') && method === 'POST') {
-    console.log('LeetHub: GraphQL POST detected via fetch');
-    try {
-      const body = JSON.parse(options?.body || '{}');
-      console.log('LeetHub: GraphQL operation:', body.operationName);
-      if (body.operationName === 'ugcArticlePublishSolution') {
-        console.log('LeetHub: Solution post operation detected!');
-        const solutionData = body.variables?.data;
-        console.log('LeetHub: Solution data:', solutionData);
-        if (solutionData?.questionSlug && solutionData?.content) {
-          console.log('LeetHub: Valid solution data found, storing for processing...');
-          // Store the solution data for the content script to process
-          window.leetHubSolutionPosts.push({
-            questionSlug: solutionData.questionSlug,
-            content: solutionData.content,
-            title: solutionData.title,
-            timestamp: Date.now(),
-          });
-
-          window.dispatchEvent(
-            new CustomEvent('leetHubSolutionPost', {
-              detail: {
-                questionSlug: solutionData.questionSlug,
-                content: solutionData.content,
-                title: solutionData.title,
-              },
-            }),
-          );
-        } else {
-          console.log('LeetHub: Missing questionSlug or content in solution data');
-        }
-      }
-    } catch (error) {
-      console.log('LeetHub: Error parsing GraphQL body:', error);
+  function recordSubmission(data) {
+    if (data?.submission_id) {
+      window.dispatchEvent(
+        new CustomEvent('leetHubSubmissionId', { detail: String(data.submission_id) }),
+      );
     }
   }
 
-  return response;
-};
-
-// 2. Intercept XMLHttpRequest (fallback)
-const originalXHROpen = XMLHttpRequest.prototype.open;
-const originalXHRSend = XMLHttpRequest.prototype.send;
-
-XMLHttpRequest.prototype.open = function (method, url, ...args) {
-  this._leethub_url = url;
-  this._leethub_method = method;
-  console.log('LeetHub: XHR open intercepted', method, url);
-  return originalXHROpen.apply(this, [method, url, ...args]);
-};
-
-XMLHttpRequest.prototype.send = function (data) {
-  if (
-    this._leethub_url?.includes('/graphql/') &&
-    this._leethub_method === 'POST'
-  ) {
-    console.log('LeetHub: GraphQL POST detected via XHR');
-
-    try {
-      const body = JSON.parse(data || '{}');
-      console.log('LeetHub: XHR GraphQL operation:', body.operationName);
-      if (body.operationName === 'ugcArticlePublishSolution') {
-        console.log('LeetHub: Solution post operation detected via XHR!');
-        const solutionData = body.variables?.data;
-        console.log('LeetHub: XHR Solution data:', solutionData);
-        if (solutionData?.questionSlug && solutionData?.content) {
-          console.log('LeetHub: Valid solution data found via XHR, storing for processing...');
-          // Store the solution data for the content script to process
-          window.leetHubSolutionPosts.push({
-            questionSlug: solutionData.questionSlug,
-            content: solutionData.content,
-            title: solutionData.title,
-            timestamp: Date.now(),
-          });
-          // Dispatch custom event to notify content script
-          window.dispatchEvent(
-            new CustomEvent('leetHubSolutionPost', {
-              detail: {
-                questionSlug: solutionData.questionSlug,
-                content: solutionData.content,
-                title: solutionData.title,
-              },
-            }),
-          );
-        } else {
-          console.log('LeetHub: Missing questionSlug or content in XHR solution data');
-        }
-      }
-    } catch (error) {
-      console.log('LeetHub: Error parsing XHR GraphQL body:', error);
+  const submit = /\/problems\/[^/]+\/submit\/?(?:\?|$)/;
+  const graphql = /\/graphql\/?(?:\?|$)/;
+  const originalFetch = window.fetch;
+  window.fetch = async function (resource, options) {
+    const url = resource?.url ?? String(resource);
+    const method = (options?.method ?? resource?.method ?? 'GET').toUpperCase();
+    const body =
+      method === 'POST' && graphql.test(url) && !options?.body && resource instanceof Request
+        ? resource
+            .clone()
+            .text()
+            .catch(() => null)
+        : null;
+    const response = await originalFetch.apply(this, arguments);
+    if (response.ok && method === 'POST') {
+      if (submit.test(url))
+        response
+          .clone()
+          .json()
+          .then(recordSubmission)
+          .catch(() => {});
+      if (graphql.test(url)) inspectSolution(options?.body ?? (await body));
     }
-  }
+    return response;
+  };
 
-  return originalXHRSend.apply(this, [data]);
-};
-
-console.log('LeetHub: Request interceptors installed in page context');
+  const originalOpen = XMLHttpRequest.prototype.open;
+  const originalSend = XMLHttpRequest.prototype.send;
+  const requests = new WeakMap();
+  XMLHttpRequest.prototype.open = function (method, url, ...args) {
+    requests.set(this, { method: method.toUpperCase(), url: String(url) });
+    return originalOpen.call(this, method, url, ...args);
+  };
+  XMLHttpRequest.prototype.send = function (body) {
+    const request = requests.get(this);
+    if (request?.method === 'POST' && (submit.test(request.url) || graphql.test(request.url))) {
+      this.addEventListener(
+        'load',
+        () => {
+          if (this.status < 200 || this.status >= 300) return;
+          if (graphql.test(request.url)) return inspectSolution(body);
+          try {
+            recordSubmission(
+              this.responseType === 'json' ? this.response : JSON.parse(this.responseText),
+            );
+          } catch {
+            // Only submission responses have an ID
+          }
+        },
+        { once: true },
+      );
+    }
+    return originalSend.apply(this, arguments);
+  };
+})();

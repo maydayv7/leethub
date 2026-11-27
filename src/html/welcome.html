@@ -1,116 +1,97 @@
 <!doctype html>
-<html>
+<html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="only dark" />
+    <title>LeetHub · Account settings</title>
+    <link rel="icon" type="image/svg+xml" href="../../assets/leethub.svg" />
+    <link rel="stylesheet" href="../css/theme.css" />
     <link rel="stylesheet" href="../css/welcome.css" />
-    <script src="../js/static/jquery-3.3.1.min.js"></script>
-    <link
-      href="https://cdnjs.cloudflare.com/ajax/libs/semantic-ui/2.4.1/semantic.min.css"
-      rel="stylesheet"
-    />
-    <script src="../js/static/semantic-2.4.1.min.js"></script>
+    <script defer src="../js/static/jquery.min.js"></script>
+    <script defer src="../js/welcome.js"></script>
   </head>
-
   <body>
-    <div class="ui grid container">
-      <div class="sixteen wide center aligned column">
-        <br />
-        <p class="caption" style="font-size: 9em">
-          Leet<span style="color: #ff6c0a">Hub</span>-3.0
-        </p>
-        <p class="caption">Automatically sync your code from LeetCode to GitHub</p>
-        <br /><br /><br /><br /><br /><br /><br /><br />
-        <p hidden id="error"></p>
-        <p hidden id="success"></p>
-        <p hidden id="unlink">Linked the wrong repo? <a>Unlink</a>.</p>
+    <header class="topbar">
+      <div class="frame">
+        <div class="brand">
+          <img src="../../assets/leethub.svg" alt="" width="38" height="38" />LeetHub
+        </div>
+        <a href="https://github.com/maydayv7/leethub" target="_blank" rel="noreferrer">GitHub ↗</a>
       </div>
-
-      <!-- Create Hook -->
-      <div style="display: none" id="hook_mode" class="ui grid container">
-        <div class="six wide column">
-          <p class="caption ui large header center aligned">To get started with LeetHub</p>
-        </div>
-        <div class="four wide left aligned column">
-          <div class="ui form">
-            <div class="field">
-              <select id="type">
-                <option value="">Pick an Option</option>
-                <option value="new">Create a new Private Repository</option>
-                <option value="link">Link an Existing Repository</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <div class="six wide column">
-          <div class="ui form">
-            <div class="field">
-              <input
-                autocomplete="off"
-                id="name"
-                placeholder="Repository Name"
-                type="text"
-                style="display: none"
-              />
-              <select id="existing_repo" style="display: none">
-                <option value="">Select a Repository</option>
-                <!-- Repositories will be populated here -->
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="sixteen wide right aligned column">
-          <br />
-          <button id="hook_button" disabled class="positive ui button">Get Started</button>
-        </div>
-      </div>
-
-      <!-- Show stats -->
-      <div style="display: none" id="commit_mode" class="ui grid container">
-        <div class="eight wide center aligned column">
-          <br /><br />
-          <div style="font-size: 2.3em" class="ui inverted large header">
-            Problems Solved: <span id="p_solved">0</span>
-          </div>
-          <div styl="font-size: 2.3em" class="ui inverted large header">
-            <span style="color: #5cb85c">Easy:</span>
-            <span id="p_solved_easy" style="color: #5cb85c">0 </span>
-            <span style="color: #f0ad4e">&ensp; &ensp; Medium:</span>
-            <span id="p_solved_medium" style="color: #f0ad4e">0 </span>
-            <span style="color: #d9534f">&ensp; &ensp; Hard:</span>
-            <span id="p_solved_hard" style="color: #d9534f">0 </span>
-          </div>
-          <div style="font-size: 1em" class="ui inverted">
-            <span style="color: #bfc0b9;" id="sync_counts"> <a>Sync Problem Counts</a></span>
-          </div>
-        </div>
-        <div class="eight wide center aligned column">
-          <br /><br /><br />
-          <div class="ui inverted large header">
-            Want more features? <br /><a
-              style="color: aqua !important; font-size: 0.8em"
+    </header>
+    <main class="frame setup">
+      <h1>Account settings</h1>
+      <div class="panel">
+        <form id="connect" hidden>
+          <h2>Connect to GitHub</h2>
+          <p>
+            Select your destination repository when creating the token and grant
+            <strong>Contents</strong> read and write access.
+          </p>
+          <label for="token">Fine-grained GitHub token</label>
+          <input id="token" type="password" autocomplete="off" required />
+          <div class="actions">
+            <button class="primary" type="submit">Connect to GitHub</button>
+            <a
+              href="https://github.com/settings/personal-access-tokens/new"
               target="_blank"
-              href="https://github.com/raphaelheinz/LeetHub-3.0/labels/feature"
-              >Request a feature!</a
+              rel="noreferrer"
+              >Create a token ↗</a
             >
           </div>
-        </div>
+        </form>
+        <section id="hook_mode" hidden>
+          <h2>Set up a repository</h2>
+          <label for="type">Destination</label>
+          <select id="type">
+            <option value="">Choose an option</option>
+            <option value="link">Link an existing repository</option>
+            <option value="new">Create a new private repository</option>
+          </select>
+          <div id="new-repo-field" hidden>
+            <label for="name">Repository name</label>
+            <input autocomplete="off" id="name" type="text" />
+          </div>
+          <div id="existing-repo-field" hidden>
+            <label for="existing_repo">GitHub repository</label>
+            <select id="existing_repo">
+              <option value="">Select a repository</option>
+            </select>
+          </div>
+          <button id="hook_button" disabled class="primary">Get Started</button>
+        </section>
+        <section id="commit_mode" hidden>
+          <h2>Linked repository</h2>
+          <p id="success" class="repo-link" role="status" hidden></p>
+          <dl class="metrics">
+            <div>
+              <dt>Solved</dt>
+              <dd id="p_solved">0</dd>
+            </div>
+            <div class="easy">
+              <dt>Easy</dt>
+              <dd id="p_solved_easy">0</dd>
+            </div>
+            <div class="medium">
+              <dt>Medium</dt>
+              <dd id="p_solved_medium">0</dd>
+            </div>
+            <div class="hard">
+              <dt>Hard</dt>
+              <dd id="p_solved_hard">0</dd>
+            </div>
+          </dl>
+          <div class="actions">
+            <button id="sync_counts">Sync problem counts</button>
+            <button id="unlink" class="quiet">Unlink repository</button>
+          </div>
+        </section>
+        <p id="error" role="alert" hidden></p>
       </div>
-
-      <!-- Rate on GitHub -->
-      <div class="sixteen wide right aligned column">
-        <br /><br /><br /><br /><br />
-        <div class="ui inverted small header">
-          <a
-            style="color: rgb(143, 202, 202) !important"
-            target="_blank"
-            href="https://github.com/raphaelheinz/LeetHub-3.0"
-            >Star <span style="color: white">Leet</span
-            ><span style="color: #ff6c0a !important">Hub</span> on GitHub</a
-          >
-        </div>
-      </div>
-    </div>
-
-    <script type="text/javascript" src="../js/welcome.js"></script>
+      <footer>
+        <button id="disconnect" class="quiet" hidden>Disconnect GitHub account</button>
+      </footer>
+    </main>
   </body>
 </html>

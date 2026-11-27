@@ -1,59 +1,51 @@
 {
   "manifest_version": 3,
-  "name": "LeetHub-3.0",
+  "name": "LeetHub",
   "description": "Automatically integrate your Leetcode submissions to GitHub",
-  "homepage_url": "https://github.com/raphaelheinz/LeetHub-3.0",
-  "version": "0.0.16",
-  "author": "Raphael Heinz",
+  "homepage_url": "https://github.com/maydayv7/leethub",
+  "version": "0.1.0",
+  "author": "V7",
   "action": {
-    "default_icon": "assets/thumbnail.png",
+    "default_icon": {
+      "16": "assets/leethub-16.png",
+      "32": "assets/leethub-32.png"
+    },
     "default_popup": "src/html/popup.html"
   },
   "icons": {
-    "16": "assets/thumbnail.png",
-    "48": "assets/thumbnail.png",
-    "128": "assets/thumbnail.png"
+    "16": "assets/leethub-16.png",
+    "32": "assets/leethub-32.png",
+    "48": "assets/leethub-48.png",
+    "128": "assets/leethub-128.png"
   },
   "background": {
-    "service_worker": "src/js/background.js"
+    "service_worker": "src/js/background.js",
+    "scripts": ["src/js/background.js"]
   },
-  "permissions": [
-    "unlimitedStorage",
-    "storage"
-  ],
+  "permissions": ["storage"],
   "content_scripts": [
     {
-      "matches": [
-        "https://leetcode.com/*",
-        "https://leetcode.cn/*",
-        "https://github.com/*"
-      ],
-      "js": [
-        "src/js/interceptor.js"
-      ],
+      "matches": ["https://leetcode.com/*", "https://leetcode.cn/*"],
+      "js": ["src/js/interceptor.js"],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": [
-        "https://leetcode.com/*",
-        "https://leetcode.cn/*",
-        "https://github.com/*"
-      ],
-      "js": [
-        "src/js/leetcode.js",
-        "src/js/authorize.js"
-      ],
+      "matches": ["https://leetcode.com/*", "https://leetcode.cn/*"],
+      "js": ["src/js/leetcode.js"],
+      "css": ["src/css/leetcode.css"],
       "run_at": "document_idle"
     }
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'self'"
   },
-  "web_accessible_resources": [
-    {
-      "resources": ["src/js/interceptor.js"],
-      "matches": ["https://leetcode.com/*", "https://leetcode.cn/*"]
+  "minimum_chrome_version": "121",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "leethub@maydayv7",
+      "strict_min_version": "128.0"
     }
-  ]
+  },
+  "host_permissions": ["https://api.github.com/*"]
 }

@@ -1,0 +1,113 @@
+.leethub-controls,
+#leethub_progress_anchor_element {
+  color-scheme: only dark;
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+}
+.leethub-controls {
+  position: relative;
+  flex-shrink: 0;
+}
+.leethub-controls.leethub-floating {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1000;
+}
+.leethub-controls #manualGitSubmit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid #715339;
+  border-radius: 6px;
+  background: #252220;
+  color: #ffbb79;
+  font:
+    600 12px/1.4 Inter,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  cursor: pointer;
+}
+.leethub-controls #manualGitSubmit:hover {
+  background: #3b2b20;
+}
+.leethub-controls :focus-visible {
+  outline: 2px solid #ffbb79;
+  outline-offset: 2px;
+}
+.leethub-tip {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1000;
+  width: 210px;
+  padding: 10px;
+  border: 1px solid #55575f;
+  border-radius: 6px;
+  background: #1b1d20;
+  color: #f5f1eb;
+  font:
+    13px/1.45 Inter,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+  text-align: left;
+}
+.leethub-floating .leethub-tip {
+  top: auto;
+  bottom: 100%;
+}
+.leethub-controls:is(:hover, :focus-within) .leethub-tip:not([hidden]) {
+  display: block;
+}
+.leethub-tip label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 8px;
+  cursor: pointer;
+}
+.leethub-tip input {
+  accent-color: #ffbb79;
+}
+#leethub_progress_anchor_element {
+  margin-right: 6px;
+}
+#leethub_progress_elem {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 2px solid #655447;
+  border-radius: 50%;
+  background: #1b1d20;
+  color: #ffbb79;
+  font: bold 13px/1 sans-serif;
+}
+#leethub_progress_elem.leethub_progress {
+  border-top-color: #ffbb79;
+  animation: leethub-spin 1s linear infinite;
+}
+#leethub_progress_elem[data-result='ok'] {
+  color: #89d8b3;
+  border-color: #527f69;
+}
+#leethub_progress_elem[data-result='error'] {
+  color: #ffb2b2;
+  border-color: #a26868;
+}
+@keyframes leethub-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #leethub_progress_elem.leethub_progress {
+    animation: none;
+  }
+}
