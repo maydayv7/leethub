@@ -31,7 +31,15 @@
     sans-serif;
   cursor: pointer;
 }
-.leethub-controls #manualGitSubmit:hover {
+#ide-top-btns > .leethub-controls #manualGitSubmit {
+  height: 32px;
+  font-size: 14px;
+}
+.leethub-controls #manualGitSubmit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.leethub-controls #manualGitSubmit:enabled:hover {
   background: #3b2b20;
 }
 .leethub-controls :focus-visible {

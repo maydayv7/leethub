@@ -807,7 +807,13 @@ function createPushControls(push) {
   pushButton.type = 'button';
   pushButton.id = 'manualGitSubmit';
   pushButton.append(getPushIcon(), 'Push');
-  controls.append(pushButton, getToolTip());
+  controls.append(pushButton);
+  if (!push) {
+    pushButton.disabled = true;
+    controls.title = 'Submit a solution or open an accepted submission to push it.';
+    return controls;
+  }
+  controls.append(getToolTip());
   pushButton.addEventListener('click', () => push());
   pushButton.addEventListener('contextmenu', event => {
     event.preventDefault();
@@ -948,22 +954,30 @@ function attachButtons() {
     });
   }
 
+  // Keep Push outside the Run/Submit group and its clipped tooltip wrappers
+  const submit = button ?? document.querySelector('[data-e2e-locator="console-submit-button"]');
+  const submitGroup = submit?.closest('#ide-top-btns > *');
   const submission = button ? legacy.getAcceptedResult() : modern.getSubmissionId();
   if (submission !== currentSubmission) {
     controls?.remove();
     currentSubmission = submission;
     controls = null;
   }
-  if (!submission) return;
+  if (!submitGroup && !submission) {
+    controls?.remove();
+    return;
+  }
 
-  controls ??= createPushControls(suffix => {
-    if (button) loader(legacy, { suffix });
-    else modern.queueSync({ suffix, submissionId: submission });
-  });
-  const bookmark = document.querySelector('button.ml-auto svg.fa-bookmark')?.closest('button');
-  controls.classList.toggle('leethub-floating', !bookmark);
-  if (bookmark) {
-    if (controls.nextElementSibling !== bookmark) bookmark.before(controls);
+  if (!controls) {
+    const push = suffix => {
+      if (button) loader(legacy, { suffix });
+      else modern.queueSync({ suffix, submissionId: submission });
+    };
+    controls = createPushControls(submission ? push : null);
+  }
+  controls.classList.toggle('leethub-floating', !submitGroup);
+  if (submitGroup) {
+    if (submitGroup.nextElementSibling !== controls) submitGroup.after(controls);
   } else if (controls.parentElement !== document.body) {
     document.body.append(controls);
   }

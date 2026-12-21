@@ -23,7 +23,7 @@ The setup page also lets you disconnect the account, change repositories, and sy
 
 By default, **Submit** sends your solution only to LeetCode.
 After LeetCode accepts it, click **Push** to save it to GitHub. In the dynamic layout, you can also open an earlier accepted submission.
-Look for **Push** beside the bookmark or near the lower-right corner of the page. Right-click it to add a filename suffix such as `-heap`.
+**Push** sits to the right of **Submit** in the editor toolbar. It stays disabled until you submit a solution or open a submission. On submission pages without the toolbar, look near the lower-right corner. Right-click **Push** to add a filename suffix such as `-heap`.
 
 To push every accepted submission automatically, turn on **Auto-push** in the extension's **Sync settings**.
 
