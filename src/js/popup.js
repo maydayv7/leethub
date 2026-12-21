@@ -1,4 +1,5 @@
 const switches = {
+  'auto-push': ['autoPush', false],
   'use-difficulty-folder': ['useDifficultyFolder', true],
   'use-language-folder': ['useLanguageFolder', false],
   'use-timestamp-filename': ['useTimestampFilename', true],

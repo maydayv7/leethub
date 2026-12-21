@@ -121,6 +121,7 @@ function getSettings() {
   return storage.get({
     leethub_hook: '',
     mode_type: '',
+    autoPush: false,
     useDifficultyFolder: true,
     useLanguageFolder: false,
     useTimestampFilename: true,
@@ -263,22 +264,8 @@ LeetCodeV1.prototype.init = async function () {};
 /* - Parse the code from the html reponse. */
 /* - Parse the stats from the html response (explore section) */
 LeetCodeV1.prototype.getCode = function () {
-  /* Get the submission details url from the submission page. */
-  let submissionURL;
-  const e = document.getElementsByClassName('status-column__3SUg');
-  if (checkElem(e)) {
-    // for normal problem submisson
-    const submissionRef = e[1].innerHTML.split(' ')[1];
-    submissionURL = getLeetCodeBaseUrl() + submissionRef.split('=')[1].slice(1, -1);
-  } else {
-    // for a submission in explore section
-    const submissionRef = document.getElementById('result-state');
-    submissionURL = submissionRef.href;
-  }
-
-  if (submissionURL == undefined) {
-    return;
-  }
+  const submissionURL = this.getAcceptedResult();
+  if (!submissionURL) return;
   /* Request for the submission details page */
   return fetch(submissionURL)
     .then(res => {
@@ -396,32 +383,14 @@ LeetCodeV1.prototype.getProblemNameSlug = function () {
   }
   return addLeadingZeros(convertToSlug(questionTitle));
 };
-/* Gets the success state of the solution and updates html elements with new classes */
-LeetCodeV1.prototype.getSuccessStateAndUpdate = function () {
-  const successTag = document.getElementsByClassName('success__3Ai7');
-  const resultState = document.getElementById('result-state');
-
-  // check success state for a normal problem
-  if (
-    checkElem(successTag) &&
-    successTag[0].className === 'success__3Ai7' &&
-    successTag[0].innerText.trim() === 'Success'
-  ) {
-    console.log(successTag[0]);
-    successTag[0].classList.add('marked_as_success');
-    return true;
+LeetCodeV1.prototype.getAcceptedResult = function () {
+  const success = document.querySelector('.success__3Ai7');
+  if (success?.textContent.trim() === 'Success') {
+    const row = document.getElementsByClassName('status-column__3SUg')[1];
+    return row?.querySelector('a')?.href;
   }
-  // check success state for a explore section problem
-  else if (
-    resultState &&
-    resultState.className === 'text-success' &&
-    resultState.innerText === 'Accepted'
-  ) {
-    resultState.classList.add('marked_as_success');
-    return true;
-  }
-
-  return false;
+  const result = document.querySelector('#result-state.text-success');
+  return result?.textContent.trim() === 'Accepted' ? result.href : null;
 };
 /* Parser function for time/space stats */
 LeetCodeV1.prototype.parseStats = function () {
@@ -576,15 +545,15 @@ LeetCodeV2.prototype.injectAndListen = function () {
   });
 };
 
-// The main function that handles the entire commit process based on the submissionId
-LeetCodeV2.prototype.processSubmission = function (submissionId) {
+LeetCodeV2.prototype.processSubmission = async function (submissionId) {
   const slug = window.location.pathname.split('/')[2];
   this.lastSubmission = { slug, id: submissionId };
-  this.queueSync(undefined, submissionId);
+  attachButtons();
+  if ((await getSettings()).autoPush) this.queueSync({ autoPush: true, submissionId });
 };
 
-LeetCodeV2.prototype.queueSync = function (suffix, id) {
-  this.pending = this.pending.then(() => loader(this, suffix, id));
+LeetCodeV2.prototype.queueSync = function (options) {
+  this.pending = this.pending.then(() => loader(this, options));
   return this.pending;
 };
 
@@ -594,11 +563,13 @@ function LeetCodeV2() {
   this.progressSpinnerElementClass = 'leethub_progress';
   this.injectAndListen();
 }
-LeetCodeV2.prototype.init = async function (id) {
+LeetCodeV2.prototype.getSubmissionId = function () {
   const selected = window.location.pathname.match(/\/submissions\/(?:detail\/)?(\d+)\/?$/);
-  const slug = window.location.pathname.split('/')[2];
-  const recent = this.lastSubmission?.slug === slug ? this.lastSubmission?.id : null;
-  const submissionId = Number(id ?? selected?.[1] ?? recent);
+  if (selected) return Number(selected[1]);
+  const slug = window.location.pathname.match(/^\/problems\/([^/]+)/)?.[1];
+  return slug && this.lastSubmission?.slug === slug ? this.lastSubmission.id : null;
+};
+LeetCodeV2.prototype.init = async function (submissionId) {
   if (!submissionId) throw new Error('Open an accepted submission or submit again.');
   // Query for getting the solution runtime and memory stats, the code, the coding language, the question id, question title and question difficulty
   const isCN = getLeetCodeBaseUrl() === 'https://leetcode.cn';
@@ -824,61 +795,32 @@ LeetCodeV2.prototype.startSpinner = function () {
   uploadState.uploading = true;
 };
 LeetCodeV2.prototype.insertToAnchorElement = function (elem) {
-  const button =
-    document.getElementById('manualGitSubmit') ??
-    document.querySelector('[data-e2e-locator="console-submit-button"]');
-  button?.before(elem);
+  document.getElementById('manualGitSubmit')?.before(elem);
 };
 LeetCodeV2.prototype.markUploaded = LeetCodeV1.prototype.markUploaded;
 LeetCodeV2.prototype.markUploadFailed = LeetCodeV1.prototype.markUploadFailed;
 
-LeetCodeV2.prototype.addManualSubmitButton = function () {
-  let elem = document.getElementById('manualGitSubmit');
-  const domain = document.URL.match(/:\/\/(www\.)?(.[^/:]+)/)[2].split('.')[0];
-  if (
-    elem ||
-    domain != 'leetcode' ||
-    !/\/(problems|submissions)\//.test(window.location.pathname)
-  ) {
-    return;
-  }
-
-  if (
-    !document.querySelector(
-      'button.ml-auto svg.fa-bookmark, [data-e2e-locator="console-submit-button"]',
-    ) &&
-    !/\/submissions\/(?:detail\/)?\d+/.test(window.location.pathname)
-  )
-    return;
-
+function createPushControls(push) {
   const controls = document.createElement('span');
   controls.className = 'leethub-controls';
-  const submitButton = document.createElement('button');
-  submitButton.type = 'button';
-  submitButton.id = 'manualGitSubmit';
-  submitButton.append(getPushIcon(), 'Push');
-  controls.append(submitButton, getToolTip());
-  submitButton.addEventListener('click', () => this.queueSync());
-  submitButton.addEventListener('contextmenu', event => {
+  const pushButton = document.createElement('button');
+  pushButton.type = 'button';
+  pushButton.id = 'manualGitSubmit';
+  pushButton.append(getPushIcon(), 'Push');
+  controls.append(pushButton, getToolTip());
+  pushButton.addEventListener('click', () => push());
+  pushButton.addEventListener('contextmenu', event => {
     event.preventDefault();
     const suffix = prompt(
       'Add a suffix for this solution file, i.e., -bfs, -dfs. \r\nWe don\'recommend includes special character except for "-".',
     );
     if (isValidSuffix(suffix)) {
-      this.queueSync(suffix);
+      push(suffix);
     }
   });
 
-  const anchor =
-    document.querySelector('button.ml-auto svg.fa-bookmark')?.closest('button') ??
-    document.querySelector('[data-e2e-locator="console-submit-button"]');
-  if (anchor) {
-    anchor.before(controls);
-  } else if (/\/submissions\/(?:detail\/)?\d+/.test(window.location.pathname)) {
-    controls.classList.add('leethub-floating');
-    document.body.append(controls);
-  }
-};
+  return controls;
+}
 
 /* Validate if string can be added as suffix */
 function isValidSuffix(string) {
@@ -888,9 +830,7 @@ function isValidSuffix(string) {
   return true;
 }
 
-async function waitForResult(leetCode, submissionId) {
-  // A manual push reads the verdict from submissionDetails for the selected ID
-  if (leetCode instanceof LeetCodeV2 && !submissionId) return;
+async function waitForResult(leetCode, { submissionId, previousResult }) {
   for (let attempt = 0; attempt < 60; attempt++) {
     if (submissionId) {
       const response = await fetch(`/submissions/detail/${submissionId}/check/`);
@@ -901,7 +841,10 @@ async function waitForResult(leetCode, submissionId) {
         if (result.status_code !== 10) throw new Error('Only accepted submissions can be synced.');
         return;
       }
-    } else if (leetCode.getSuccessStateAndUpdate()) return;
+    } else {
+      const result = leetCode.getAcceptedResult();
+      if (result && result !== previousResult) return;
+    }
     await new Promise(resolve => setTimeout(resolve, 1000));
   }
   throw new Error(
@@ -909,11 +852,12 @@ async function waitForResult(leetCode, submissionId) {
   );
 }
 
-const loader = async (leetCode, suffix, submissionId) => {
+const loader = async (leetCode, options) => {
   if (uploadState.uploading) return;
+  const { suffix, submissionId, autoPush } = options;
   leetCode.startSpinner();
   try {
-    await waitForResult(leetCode, submissionId);
+    if (autoPush) await waitForResult(leetCode, options);
     await leetCode.init(submissionId);
 
     const probStats = leetCode.parseStats();
@@ -989,15 +933,39 @@ const loader = async (leetCode, suffix, submissionId) => {
 
 // Register the submission listener before LeetCode finishes mounting the editor
 const modern = new LeetCodeV2();
+const legacy = new LeetCodeV1();
 let legacySubmit;
+let controls;
+let currentSubmission;
 function attachButtons() {
   const button = document.querySelector('[data-cy="submit-code-btn"]');
   if (button && button !== legacySubmit) {
     legacySubmit = button;
-    const legacy = new LeetCodeV1();
-    button.addEventListener('click', () => loader(legacy));
-  } else if (!button && !document.getElementById('manualGitSubmit')) {
-    modern.addManualSubmitButton();
+    button.addEventListener('click', async () => {
+      // The previous verdict can still be on screen while LeetCode judges the new code
+      const previousResult = legacy.getAcceptedResult();
+      if ((await getSettings()).autoPush) loader(legacy, { autoPush: true, previousResult });
+    });
+  }
+
+  const submission = button ? legacy.getAcceptedResult() : modern.getSubmissionId();
+  if (submission !== currentSubmission) {
+    controls?.remove();
+    currentSubmission = submission;
+    controls = null;
+  }
+  if (!submission) return;
+
+  controls ??= createPushControls(suffix => {
+    if (button) loader(legacy, { suffix });
+    else modern.queueSync({ suffix, submissionId: submission });
+  });
+  const bookmark = document.querySelector('button.ml-auto svg.fa-bookmark')?.closest('button');
+  controls.classList.toggle('leethub-floating', !bookmark);
+  if (bookmark) {
+    if (controls.nextElementSibling !== bookmark) bookmark.before(controls);
+  } else if (controls.parentElement !== document.body) {
+    document.body.append(controls);
   }
 }
 new MutationObserver(attachButtons).observe(document.body, { childList: true, subtree: true });

@@ -12,7 +12,7 @@
 .leethub-controls.leethub-floating {
   position: fixed;
   right: 1rem;
-  bottom: 1rem;
+  bottom: 4rem;
   z-index: 1000;
 }
 .leethub-controls #manualGitSubmit {
